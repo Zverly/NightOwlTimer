@@ -3,14 +3,40 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      npm-patch:
+        applies-to: version-updates
+        patterns: ['*']
+        update-types: [patch]
+      npm-minor:
+        applies-to: version-updates
+        patterns: ['*']
+        update-types: [minor]
 
   - package-ecosystem: cargo
     directory: /src-tauri
     schedule:
-      interval: monthly
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      cargo-patch:
+        applies-to: version-updates
+        patterns: ['*']
+        update-types: [patch]
+      cargo-minor:
+        applies-to: version-updates
+        patterns: ['*']
+        update-types: [minor]
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    open-pull-requests-limit: 3
+    groups:
+      actions-compatible:
+        applies-to: version-updates
+        patterns: ['*']
+        update-types: [minor, patch]

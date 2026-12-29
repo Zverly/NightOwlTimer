@@ -2,26 +2,46 @@ name: Security Audit
 
 on:
   schedule:
-    - cron: '30 3 * * 1'
+    - cron: '37 3 * * *'
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
 
 jobs:
-  audit:
-    runs-on: windows-latest
-
+  npm-audit:
+    name: npm audit
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
 
+      - name: Audit all npm dependencies (high and critical)
+        run: npm audit --audit-level=high --registry=https://registry.npmjs.org
+
+      - name: Audit runtime npm dependencies (moderate and above)
+        run: npm audit --omit=dev --audit-level=moderate --registry=https://registry.npmjs.org
+
+  rust-audit:
+    name: Rust audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
       - uses: dtolnay/rust-toolchain@stable
 
-      - run: npm audit --audit-level=high --registry=https://registry.npmjs.org
-      - run: cargo install cargo-audit --locked
+      - run: cargo install cargo-audit --version 0.23.0 --locked
       - run: cargo audit --file src-tauri/Cargo.lock
