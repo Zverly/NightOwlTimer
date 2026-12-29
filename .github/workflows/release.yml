@@ -6,14 +6,25 @@ on:
       - 'v*'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  security:
+    uses: ./.github/workflows/security.yml
+
   release:
+    needs: [checks, security]
+    permissions:
+      contents: write
     runs-on: windows-latest
 
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v5
         with:
@@ -23,7 +34,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
 
       - run: npm ci
-      - run: npm run tauri build -- --bundles nsis,msi
+      - run: npm run tauri build -- --bundles nsis,msi -- --locked
+      - run: git diff --exit-code HEAD -- package.json package-lock.json src-tauri/Cargo.toml src-tauri/Cargo.lock
 
       - name: Generate SHA-256 checksums
         shell: pwsh
